@@ -1,0 +1,100 @@
+# OpenRoad Financing · GitHub and Gitflow
+
+One public repository on a personal GitHub Free account. `main` holds releases and is the default branch. `develop` integrates work. Use synthetic data only, including screenshots, issues and logs.
+
+## 1. Set up once (WBS 0.2.1)
+
+1. Enable two-factor authentication. Use the GitHub-provided `noreply` address under **Settings → Emails** for commits if you want a private email. Check `git config user.name` and `git config user.email` before committing.
+2. At [New repository](https://github.com/new), choose your personal account, **open-road-financing**, **Public**. Leave README, .gitignore and license blank. Decide on a license separately before granting reuse rights.
+3. In **Settings → General**, enable merge commits and disable squash and rebase merges. Keep automatic branch deletion off so a release branch stays available through release verification. Enable Issues and Actions. Under **Actions → General**, use read-only workflow permissions.
+4. Open PowerShell in the folder containing this README. Prefer a working copy outside OneDrive for active Git work. Replace `YOUR-USERNAME` below. Check the staged file list and contents before publishing.
+
+```powershell
+git init -b main
+git remote add origin https://github.com/YOUR-USERNAME/open-road-financing.git
+git add .github .gitattributes .gitignore README.md docs api web infra
+git status --short
+git diff --cached --check
+git diff --cached
+git commit -m "chore(repo): initialize OpenRoad Financing (0.2.1)"
+git push -u origin main
+git switch -c develop
+git push -u origin develop
+```
+
+Use the Git Credential Manager browser prompt for HTTPS. Confirm both branches point to the same commit and **Actions → CI → Repository checks** passes.
+
+### Protect both branches
+
+Under **Settings → Rules → Rulesets → New branch ruleset**, name it `gitflow`, set **Active**, and include the exact branch names `main` and `develop`. Leave the bypass list empty.
+
+- Restrict deletions, block force pushes and require a pull request. Set required approvals to **0** for solo work. Require conversation resolution. Keep linear history off to allow merge commits.
+- Require status checks, select **Repository checks** from GitHub Actions after its first run and require branches to be up to date. If missing, rerun CI and refresh the settings.
+- Enable secret scanning and push protection under **Settings → Code security**. Keep credentials and borrower files outside the working tree.
+- Verify with the first PR to `develop`. Check that the merge button waits for CI. Mark 0.2.1 Done and increment P0's Done count in that PR once setup is verified.
+
+[GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) · [GitHub Free Actions usage](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+
+## 2. Name the work
+
+Use lowercase kebab-case for descriptions. Put the WBS ID in the branch and PR. Use the same title style for commits and PRs.
+
+| Work | Start from | Branch example | PR target |
+|---|---|---|---|
+| Feature, docs or tooling | develop | `feature/0.2.2-agent-guidance` | develop |
+| Routine fix | develop | `bugfix/0.3.4-rounding` | develop |
+| Stabilize a release | develop | `release/0.1.0` | main, then sync main into develop |
+| Urgent released bug | main | `hotfix/0.1.1` | main, then sync main into develop |
+
+Use `type(scope): imperative summary (WBS ID)`, e.g. `docs(repo): document agent rules (0.2.2)`. Types include `feat`, `fix`, `test`, `docs`, `refactor`, `ci` and `chore`. Scopes include `api`, `web`, `infra` and `repo`. Link related issues in the PR.
+
+## 3. Every task and push
+
+Start with a clean working tree. Example for the next task:
+
+```powershell
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/0.2.2-agent-guidance
+# Edit AGENTS.md, then run the applicable checks below.
+git status --short
+git add AGENTS.md
+git diff --cached --check
+git diff --cached
+git commit -m "docs(repo): document agent rules (0.2.2)"
+git push -u origin HEAD
+```
+
+**Before each commit**, stop on failures and review every staged file. Run checks from the indicated directory as each component comes online.
+
+| When | Directory | Checks |
+|---|---|---|
+| Today | root | Check Markdown links and preview changed docs. Run the staged checks above. |
+| Python with uv and test tools installed | api/ | `uv run ruff check .`, `uv run ruff format --check .`, `uv run pytest` |
+| Dockerfile added | root | `docker build -t open-road-financing-api:local ./api` |
+| Vite with npm lockfile and scripts added | web/ | `npm ci`, `npm run lint`, `npm run build` |
+
+Open a PR on GitHub. **Change the base to develop** for features and routine fixes. Review **Files changed**, record test results and wait for green checks. Get a second person to review authentication, secrets handling or infrastructure before merging. The solo ruleset relies on you for this step. Write tests first for interest and schedule math.
+
+For corrections, repeat the checks, stage, commit and run `git push`. If the base advances, run `git fetch origin` and `git merge origin/develop` on the task branch (use `origin/main` for a PR to main), resolve conflicts, retest and push. Choose **Create a merge commit**. After merging, switch to `develop`, run `git pull --ff-only`, delete the merged local branch with `git branch -d feature/0.2.2-agent-guidance` and delete its remote branch in GitHub.
+
+## 4. Release and hotfix
+
+1. From updated `develop`, run `git switch -c release/0.1.0` and `git push -u origin HEAD`. Freeze features and test the candidate. For an emergency patch start from updated `main` using `hotfix/0.1.1`.
+2. Merge a PR into `main`. After CI passes on the merged commit, tag that exact commit. Use major.minor.patch for breaking changes, features and fixes. Never reuse a published tag.
+
+```powershell
+git switch main
+git pull --ff-only origin main
+git log -1 --oneline
+git tag -a v0.1.0 -m "OpenRoad Financing 0.1.0"
+git push origin v0.1.0
+```
+
+3. Open a second PR from `main` into `develop` to bring back fixes and the merge history. If already synchronized, skip it. For conflicts, use a temporary branch from `develop`, merge `origin/main` into it and PR it into `develop`. Include hotfixes in any open release. Clean up the short-lived branches.
+
+## 5. CI/CD by phase
+
+- **P0** runs file and whitespace checks on PRs to both long-lived branches and pushes to them. Standard public GitHub-hosted runners are free. Keep PR jobs read-only and free of deployment credentials.
+- **P3–P4** add the local checks above, coverage, image builds, Trivy, full-history Gitleaks and the SonarQube Cloud quality gate. Require each check after it passes on both targets. Pin actions to full commit SHAs. Keep required workflows running on docs PRs too.
+- **P6** use [GitHub environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) and Azure OIDC. Build once on a tested main merge, stage by image digest, run migrations and smoke tests, then promote that digest for the matching tag. Restrict production to release tags and require a reviewer. If you are the only reviewer, allow self-approval. Verify the tag and digest before approving. Roll back to the previous tested image with a compatible schema.
