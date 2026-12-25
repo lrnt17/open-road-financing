@@ -2,16 +2,27 @@
 
 One public repository on a personal GitHub Free account. `main` holds releases and is the default branch. `develop` integrates work. Use synthetic data only, including screenshots, issues and logs.
 
-## 1. Set up once (WBS 0.2.1)
+## 1. Repository setup (WBS 0.2.1)
+
+[lrnt17/open-road-financing](https://github.com/lrnt17/open-road-financing) is public. Start in section 3 for daily work. On a new computer, run these commands once:
+
+```powershell
+git clone https://github.com/lrnt17/open-road-financing.git
+cd open-road-financing
+git switch develop
+```
+
+<details>
+<summary>Initial setup and branch protection settings</summary>
 
 1. Enable two-factor authentication. Use the GitHub-provided `noreply` address under **Settings → Emails** for commits if you want a private email. Check `git config user.name` and `git config user.email` before committing.
 2. At [New repository](https://github.com/new), choose your personal account, **open-road-financing**, **Public**. Leave README, .gitignore and license blank. Decide on a license separately before granting reuse rights.
 3. In **Settings → General**, enable merge commits and disable squash and rebase merges. Keep automatic branch deletion off so a release branch stays available through release verification. Enable Issues and Actions. Under **Actions → General**, use read-only workflow permissions.
-4. Open PowerShell in the folder containing this README. Prefer a working copy outside OneDrive for active Git work. Replace `YOUR-USERNAME` below. Check the staged file list and contents before publishing.
+4. Open PowerShell in the folder containing this README. Prefer a working copy outside OneDrive for active Git work. Check the staged file list and contents before publishing.
 
 ```powershell
 git init -b main
-git remote add origin https://github.com/YOUR-USERNAME/open-road-financing.git
+git remote add origin https://github.com/lrnt17/open-road-financing.git
 git add .github .gitattributes .gitignore README.md docs api web infra
 git status --short
 git diff --cached --check
@@ -31,9 +42,11 @@ Under **Settings → Rules → Rulesets → New branch ruleset**, name it `gitfl
 - Restrict deletions, block force pushes and require a pull request. Set required approvals to **0** for solo work. Require conversation resolution. Keep linear history off to allow merge commits.
 - Require status checks, select **Repository checks** from GitHub Actions after its first run and require branches to be up to date. If missing, rerun CI and refresh the settings.
 - Enable secret scanning and push protection under **Settings → Code security**. Keep credentials and borrower files outside the working tree.
-- Verify with the first PR to `develop`. Check that the merge button waits for CI. Mark 0.2.1 Done and increment P0's Done count in that PR once setup is verified.
+- Verify that a PR to `develop` requires **Repository checks** before merging.
 
 [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) · [GitHub Free Actions usage](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+
+</details>
 
 ## 2. Name the work
 
