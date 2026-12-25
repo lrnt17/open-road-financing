@@ -69,6 +69,7 @@ Agents built on Microsoft Foundry help with policy questions, application comple
 
 ## Project documents
 
+- [Domain glossary](docs/domain-glossary.md)
 - [User stories](docs/user-stories.md)
 - [Work breakdown structure](docs/work-breakdown-structure.md)
 - [ERD](docs/erd.md)
