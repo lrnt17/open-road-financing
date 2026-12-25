@@ -8,7 +8,7 @@ Copy taken on 25 December 2026. Three levels: phase, work package, task. 10 phas
 
 | Phase | Name | Start | End | Tasks | Done |
 |---|---|---|---|---|---|
-| P0 | Foundations | 14 Dec 2026 | 31 Dec 2026 | 15 | 5 |
+| P0 | Foundations | 14 Dec 2026 | 31 Dec 2026 | 15 | 6 |
 | P1 | API and database | 04 Jan 2027 | 28 Feb 2027 | 25 | 0 |
 | P2 | Docker and auth | 01 Mar 2027 | 31 Mar 2027 | 14 | 0 |
 | P3 | CI pipeline | 01 Apr 2027 | 30 Apr 2027 | 12 | 0 |
@@ -46,7 +46,7 @@ Copy taken on 25 December 2026. Three levels: phase, work package, task. 10 phas
 
 | ID | Task | Stories | Start | End | Status |
 |---|---|---|---|---|---|
-| 0.3.1 | Write the domain glossary |  | 25 Dec 2026 | 25 Dec 2026 | Not started |
+| 0.3.1 | Write the [domain glossary](domain-glossary.md) |  | 25 Dec 2026 | 25 Dec 2026 | Done |
 | 0.3.2 | Draw ERD v1 |  | 26 Dec 2026 | 26 Dec 2026 | Not started |
 | 0.3.3 | Hand-write the amortization function (flat and declining, Decimal) |  | 27 Dec 2026 | 27 Dec 2026 | Not started |
 | 0.3.4 | Write 10 amortization tests |  | 28 Dec 2026 | 28 Dec 2026 | Not started |
