@@ -74,7 +74,7 @@ Agents built on Microsoft Foundry help with policy questions, application comple
 - [ERD](docs/erd.md)
 - [GitHub setup and daily Gitflow routine](docs/github.md)
 - [ADR-001](docs/adr/001-openroad-supersedes-pangarap.md) and [other decisions](docs/adr/)
-- `docs/learning-log.md`: one entry per phase (to be written)
+- [Learning log](docs/learning-log.md) — one entry per phase
 
 ## Working rules
 

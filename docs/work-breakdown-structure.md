@@ -8,7 +8,7 @@ Copy taken on 25 December 2026. Three levels: phase, work package, task. 10 phas
 
 | Phase | Name | Start | End | Tasks | Done |
 |---|---|---|---|---|---|
-| P0 | Foundations | 14 Dec 2026 | 31 Dec 2026 | 15 | 2 |
+| P0 | Foundations | 14 Dec 2026 | 31 Dec 2026 | 15 | 3 |
 | P1 | API and database | 04 Jan 2027 | 28 Feb 2027 | 25 | 0 |
 | P2 | Docker and auth | 01 Mar 2027 | 31 Mar 2027 | 14 | 0 |
 | P3 | CI pipeline | 01 Apr 2027 | 30 Apr 2027 | 12 | 0 |
@@ -38,7 +38,7 @@ Copy taken on 25 December 2026. Three levels: phase, work package, task. 10 phas
 |---|---|---|---|---|---|
 | 0.2.1 | Create the open-road-financing GitHub repo with README and folders |  | 19 Dec 2026 | 19 Dec 2026 | Done |
 | 0.2.2 | Write AGENTS.md with stack, commands and money rules |  | 20 Dec 2026 | 20 Dec 2026 | Done |
-| 0.2.3 | Create docs/adr and docs/learning-log.md |  | 21 Dec 2026 | 21 Dec 2026 | Not started |
+| 0.2.3 | Create docs/adr and docs/learning-log.md |  | 21 Dec 2026 | 21 Dec 2026 | Done |
 | 0.2.4 | Install Python 3.12+, uv and the VS Code Python and Codex extensions |  | 22 Dec 2026 | 22 Dec 2026 | Not started |
 | 0.2.5 | Get one pytest passing |  | 23 Dec 2026 | 24 Dec 2026 | Not started |
 
