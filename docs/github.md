@@ -97,7 +97,13 @@ Only the repository owner clicks **Create a merge commit** on GitHub for each PR
 
 GitHub automatically deletes eligible PR source branches after merge. The deletion and force-push rules protect both long-lived branches. If a branch remains, check for other PRs or restrictions before cleanup.
 
-`$run-gitflow` watches every 30 seconds for up to 10 minutes. Invoke it again with the PR number if you merge later. It fetches and prunes remote references, verifies the merged commit and tested branch tip, then fast-forwards local `develop` and uses `git branch -d` for the merged task branch. It skips unsafe cleanup and reports why. A closed, unmerged PR keeps its local branch.
+`$run-gitflow` records the PR number, repository, branches and tested commit under Git's common directory so worktrees share the handoff. It gives you the PR link and exits immediately. Merge whenever you're ready.
+
+Every invocation checks pending PRs and local feature, bugfix, release and hotfix branches before starting new work. Use `$run-gitflow` alone for a cleanup report. Use `$run-gitflow #11` to check a specific PR first. A PR number is optional.
+
+After GitHub confirms the merge, the helper checks the target, tested revision and CI, fetches and prunes remote references, fast-forwards local `develop` and removes the merged local task branch with `git branch -d`. A closed, unmerged PR keeps its branch. Release and hotfix cleanup waits for tagging and synchronization.
+
+Local changes, extra commits, another worktree or uncertain GitHub results can delay cleanup. The skill reports the reason and retries on the next run. Independent work can continue in a clean, separate worktree.
 
 ## 4. Release and hotfix
 
