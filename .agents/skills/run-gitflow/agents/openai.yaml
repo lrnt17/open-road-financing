@@ -1,0 +1,3 @@
+interface:
+  display_name: "Run Gitflow"
+  short_description: "Run Gitflow from branch creation through merge and cleanup"

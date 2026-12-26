@@ -1,0 +1,3 @@
+interface:
+  display_name: "Project Check-in"
+  short_description: "Reconcile WBS progress and user stories and recommend next work"
