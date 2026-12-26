@@ -44,3 +44,6 @@ you could not run.
   in the pull request. Keep each PR focused on one concern.
 - Get independent review before merging changes to authentication, secret
   handling or infrastructure.
+- Only the user merges PRs on GitHub, including release and sync PRs. Agents
+  must never merge PRs, enable auto-merge, queue merges or bypass branch rules.
+  After a verified merge, follow the guide for safe branch cleanup.

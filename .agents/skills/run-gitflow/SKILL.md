@@ -1,17 +1,20 @@
 ---
 name: run-gitflow
-description: Execute OpenRoad Financing's end-to-end Gitflow routine for a specified WBS task, prepared change, release or hotfix. Use when asked to take work through GitHub merge and cleanup. Exclude Git questions, walkthroughs and deployments.
+description: Prepare OpenRoad WBS work, changes, releases or hotfixes for manual GitHub merge and resume safe cleanup after the user merges. Use for Gitflow execution and PR follow-up. Exclude walkthroughs and deployments.
 ---
 
 # Run Gitflow
 
-Take over immediately. Run the authorized workflow through completion without asking the user to perform routine steps. Stay within the named task. If the change is unclear, ask before writing.
+**The user alone merges every PR on GitHub.** Never merge a PR via UI, CLI or API, enable auto-merge, enqueue it or bypass protections. A request to proceed or confirmation in chat leaves this gate in place.
 
-1. **Locate the work.** Read `AGENTS.md`, `docs/github.md` and the PR template. Inspect status, staged and unstaged changes, remotes, branch history and existing PRs. Resume the matching branch or PR at its first unfinished step. Preserve unrelated work. Stop if changes cannot be safely isolated.
-2. **Branch.** Fetch origin and fast-forward the starting branch. Use the guide's naming and targets: features and bugfixes go from and into `develop`, releases from `develop` into `main`, hotfixes from `main` into `main`. Verify the actual PR base even when GitHub suggests a default.
-3. **Prepare the change.** Apply only the requested edits or use the prepared files. For completed WBS work, update the task and reconcile the phase Done count once. Run applicable project checks. Stage only intended paths, run `git diff --cached --check` and inspect `git diff --cached` for scope, secrets and borrower data. Follow the guide's commit and PR naming.
-4. **Publish and verify.** Push the task branch and create or update one PR using the template. Record actual checks and results. Review the full PR diff. If the base advances, merge it into the task branch, recheck and push. Wait for required CI on the latest revision and independent review where required. Stop on failed checks and report the failure. Never bypass protections.
-5. **Merge and sync.** Verify the target and tested head SHA immediately before creating a merge commit. For releases and hotfixes, follow section 4 of `docs/github.md`: verify merged CI, tag the exact tested commit once, sync back through PRs and include hotfixes in open releases. Apply the same review gates to each PR.
-6. **Finish.** Fast-forward local `develop`, verify integration and remove only merged task branches locally and remotely. Check `git status -sb`. Report PR links, checks, merge SHA, any tag and local state.
+1. **Resume first.** Read AGENTS.md, docs/github.md and the PR template. Inspect local changes, worktrees, remotes, history and matching PRs (including closed ones). Resume the named work at its first unfinished step. Ask if scope is ambiguous. Preserve unrelated edits. For a merged PR go to step 5. For a closed unmerged PR stop and keep its branch.
+2. **Prepare.** Fetch and fast-forward the starting branch. Follow the guide's naming and targets. Use develop for routine work and main for release and hotfix PRs. Isolate the requested work. Update completed WBS items and recount phase totals on the task branch only. Run applicable checks, stage intended paths, run `git diff --cached --check` and review `git diff --cached` for scope, secrets and borrower data.
+3. **Publish.** Commit and push, then create or update one PR using the template. Verify base, full diff, current head SHA, required CI, resolved threads and any independent review. If behind, merge the base into the task branch, retest and push. Stop on failure. Verify remote state before retrying ambiguous writes.
+4. **Hand off.** Give the PR link, source → target, tested SHA, checks and outstanding reviews. Once ready, ask the user to click **Create a merge commit** on GitHub. Run the helper below with `--pr` to watch every 30 seconds for up to 10 minutes while active. If public API reads fail, poll with the GitHub connector for the remaining time. Invalidate stale checks on head or base change and reverify before announcing readiness. On timeout report the PR and resume on the next invocation. Never treat a closed PR or missing branch as proof of merge.
+5. **Finish after merge.** Confirm GitHub reports merged into the intended base with the verified head. Check merged CI and remote deletion. Follow section 4 of docs/github.md for releases and hotfixes, including exact-SHA tagging and sync PRs. Repeat the manual gate on every PR. The watcher cleans up verified short-lived branches from the original checkout. For release or hotfix PRs, poll separately and use `--merged` only after release verification and sync. Skip cleanup for long-lived source branches. Leave remote deletion to GitHub. Report the PR, merge SHA, CI, any tag, branch state and skipped steps.
 
-After an ambiguous remote response, verify GitHub state before retrying. If blocked, preserve progress and report the exact blocker and remaining step.
+```powershell
+python .agents/skills/run-gitflow/scripts/finish.py <branch> <base> <tested-head-sha> --pr <number>
+```
+
+For a confirmed merge on resume, replace `--pr <number>` with `--merged <verified-merge-sha>`. Use the helper from the skill directory by absolute path if the checkout predates this skill. If cleanup is blocked, preserve the work and retry on the next invocation. Never force-delete or auto-stash.
