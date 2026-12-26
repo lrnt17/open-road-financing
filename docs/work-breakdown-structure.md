@@ -8,7 +8,7 @@ Copy taken on 25 December 2026. Three levels: phase, work package, task. 10 phas
 
 | Phase | Name | Start | End | Tasks | Done |
 |---|---|---|---|---|---|
-| P0 | Foundations | 14 Dec 2026 | 31 Dec 2026 | 15 | 6 |
+| P0 | Foundations | 14 Dec 2026 | 31 Dec 2026 | 15 | 10 |
 | P1 | API and database | 04 Jan 2027 | 28 Feb 2027 | 25 | 0 |
 | P2 | Docker and auth | 01 Mar 2027 | 31 Mar 2027 | 14 | 0 |
 | P3 | CI pipeline | 01 Apr 2027 | 30 Apr 2027 | 12 | 0 |
@@ -27,10 +27,10 @@ Copy taken on 25 December 2026. Three levels: phase, work package, task. 10 phas
 
 | ID | Task | Stories | Start | End | Status |
 |---|---|---|---|---|---|
-| 0.1.1 | Record ADR-001: OpenRoad supersedes Pangarap Motofinance |  | 14 Dec 2026 | 14 Dec 2026 | Not started |
-| 0.1.2 | Archive the Pangarap repo and export its ERD and work breakdown |  | 15 Dec 2026 | 15 Dec 2026 | Not started |
-| 0.1.3 | Write the lawyer question list and book the consult |  | 16 Dec 2026 | 16 Dec 2026 | Not started |
-| 0.1.4 | Confirm a personal Azure subscription and set a budget alert |  | 17 Dec 2026 | 18 Dec 2026 | Not started |
+| 0.1.1 | Record ADR-001: OpenRoad supersedes Pangarap Motofinance |  | 14 Dec 2026 | 14 Dec 2026 | Done |
+| 0.1.2 | Archive the Pangarap repo and export its ERD and work breakdown |  | 15 Dec 2026 | 15 Dec 2026 | Done |
+| 0.1.3 | Write the lawyer question list and book the consult |  | 16 Dec 2026 | 16 Dec 2026 | Done |
+| 0.1.4 | Confirm a personal Azure subscription and set a budget alert |  | 17 Dec 2026 | 18 Dec 2026 | Done |
 
 ### 0.2 Repository and tooling
 
