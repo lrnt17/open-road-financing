@@ -1,0 +1,4 @@
+interface:
+  display_name: "WBS Mentor"
+  short_description: "Learn one WBS task at a time or hand over partial work"
+  default_prompt: "Use $wbs-mentor to help me complete the next ready OpenRoad task."
