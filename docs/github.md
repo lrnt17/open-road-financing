@@ -1,6 +1,6 @@
 # OpenRoad Financing · GitHub and Gitflow
 
-One public repository on a personal GitHub Free account. `main` holds releases and is the default branch. `develop` integrates work. Use synthetic data only, including screenshots, issues and logs.
+One public repository on a personal GitHub Free account. `develop` is the default branch for integration. `main` holds releases. Use synthetic data only, including screenshots, issues and logs.
 
 ## 1. Repository setup (WBS 0.2.1)
 
@@ -17,7 +17,7 @@ git switch develop
 
 1. Enable two-factor authentication. Use the GitHub-provided `noreply` address under **Settings → Emails** for commits if you want a private email. Check `git config user.name` and `git config user.email` before committing.
 2. At [New repository](https://github.com/new), choose your personal account, **open-road-financing**, **Public**. Leave README, .gitignore and license blank. Decide on a license separately before granting reuse rights.
-3. In **Settings → General**, enable merge commits and disable squash and rebase merges. Keep automatic branch deletion off so a release branch stays available through release verification. Enable Issues and Actions. Under **Actions → General**, use read-only workflow permissions.
+3. In **Settings → General**, enable merge commits and disable squash and rebase merges. Under **Pull Requests**, enable **Automatically delete head branches** and disable **Allow auto-merge**. Set `develop` as the default after both branches exist. Enable Issues and Actions. Under **Actions → General**, use read-only workflow permissions.
 4. Open PowerShell in the folder containing this README. Prefer a working copy outside OneDrive for active Git work. Check the staged file list and contents before publishing.
 
 ```powershell
@@ -89,22 +89,29 @@ git push -u origin HEAD
 
 Open a PR on GitHub. **Change the base to develop** for features and routine fixes. Review **Files changed**, record test results and wait for green checks. Get a second person to review authentication, secrets handling or infrastructure before merging. The solo ruleset relies on you for this step. Write tests first for interest and schedule math.
 
-For corrections, repeat the checks, stage, commit and run `git push`. If the base advances, run `git fetch origin` and `git merge origin/develop` on the task branch (use `origin/main` for a PR to main), resolve conflicts, retest and push. Choose **Create a merge commit**. After merging, switch to `develop`, run `git pull --ff-only`, delete the merged local branch with `git branch -d feature/0.2.2-agent-guidance` and delete its remote branch in GitHub.
+For corrections, repeat the checks, stage, commit and run `git push`. If the base advances, fetch origin, merge the updated base into the task branch, retest and push.
+
+### Manual merge and automatic cleanup
+
+Only the repository owner clicks **Create a merge commit** on GitHub for each PR. Check the target, latest tested commit, CI and required reviews first. Treat any new revision as needing fresh checks. An instruction in chat never triggers a merge.
+
+GitHub automatically deletes eligible PR source branches after merge. The deletion and force-push rules protect both long-lived branches. If a branch remains, check for other PRs or restrictions before cleanup.
+
+`$run-gitflow` watches every 30 seconds for up to 10 minutes. Invoke it again with the PR number if you merge later. It fetches and prunes remote references, verifies the merged commit and tested branch tip, then fast-forwards local `develop` and uses `git branch -d` for the merged task branch. It skips unsafe cleanup and reports why. A closed, unmerged PR keeps its local branch.
 
 ## 4. Release and hotfix
 
 1. From updated `develop`, run `git switch -c release/0.1.0` and `git push -u origin HEAD`. Freeze features and test the candidate. For an emergency patch start from updated `main` using `hotfix/0.1.1`.
-2. Merge a PR into `main`. After CI passes on the merged commit, tag that exact commit. Use major.minor.patch for breaking changes, features and fixes. Never reuse a published tag.
+2. Manually merge the PR into `main` on GitHub. Copy the full merge commit SHA from the merged PR. Wait for CI on that exact SHA before tagging it, even if the source branch is gone. Use major.minor.patch for breaking changes, features and fixes. Never reuse a published tag.
 
 ```powershell
-git switch main
-git pull --ff-only origin main
-git log -1 --oneline
-git tag -a v0.1.0 -m "OpenRoad Financing 0.1.0"
+git fetch origin main
+$mergeSha = Read-Host "Full SHA of the verified merge commit"
+git tag -a v0.1.0 "$mergeSha" -m "OpenRoad Financing 0.1.0"
 git push origin v0.1.0
 ```
 
-3. Open a second PR from `main` into `develop` to bring back fixes and the merge history. If already synchronized, skip it. For conflicts, use a temporary branch from `develop`, merge `origin/main` into it and PR it into `develop`. Include hotfixes in any open release. Clean up the short-lived branches.
+3. Apply the same manual merge rule to every follow-up. Open a second PR from `main` into `develop` to bring back fixes and the merge history. If already synchronized, skip it. For conflicts, use a temporary branch from `develop`, merge `origin/main` into it and PR it into `develop`. Include hotfixes in any open release. Clean up the short-lived branches.
 
 ## 5. CI/CD by phase
 

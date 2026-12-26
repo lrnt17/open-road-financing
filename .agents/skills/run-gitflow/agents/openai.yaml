@@ -1,3 +1,3 @@
 interface:
   display_name: "Run Gitflow"
-  short_description: "Run Gitflow from branch creation through merge and cleanup"
+  short_description: "Prepare PRs for manual merge and clean up after GitHub confirms"
