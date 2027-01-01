@@ -54,6 +54,31 @@ def test_flat_monthly_schedule_reconciles_and_keeps_the_original_due_day():
     assert schedule.effective_term_rate > Decimal("0.03")
 
 
+def test_flat_weekly_schedule_carries_interest_remainder_across_new_year():
+    schedule = amortize(
+        Decimal("1000.00"),
+        Decimal("0.01"),
+        3,
+        method="flat",
+        frequency="weekly",
+        start_date=date(2027, 12, 20),
+    )
+    rows = schedule.installments
+    assert [row.due_date for row in rows] == [
+        date(2027, 12, 27),
+        date(2028, 1, 3),
+        date(2028, 1, 10),
+    ]
+    assert [row.interest for row in rows] == [
+        Decimal("3.33"),
+        Decimal("3.33"),
+        Decimal("3.34"),
+    ]
+    assert sum(row.amount_due for row in rows) == Decimal("1010.00")
+    assert schedule.total_payable == Decimal("1010.00")
+    assert rows[-1].balance == Decimal("0.00")
+
+
 def test_declining_weekly_schedule_charges_only_on_opening_principal():
     schedule = amortize(
         Decimal("1000.00"),
@@ -82,6 +107,23 @@ def test_declining_weekly_schedule_charges_only_on_opening_principal():
     )
 
 
+def test_declining_monthly_schedule_rounds_half_up_and_handles_leap_day():
+    schedule = amortize(
+        Decimal("20.25"),
+        Decimal("0.20"),
+        2,
+        method="declining",
+        frequency="monthly",
+        start_date=date(2028, 1, 31),
+    )
+    rows = schedule.installments
+    assert [row.due_date for row in rows] == [date(2028, 2, 29), date(2028, 3, 31)]
+    assert [row.interest for row in rows] == [Decimal("2.03"), Decimal("1.01")]
+    assert [row.balance for row in rows] == [Decimal("10.12"), Decimal("0.00")]
+    assert sum(row.amount_due for row in rows) == Decimal("23.29")
+    assert schedule.total_payable == Decimal("23.29")
+
+
 def test_zero_interest_and_zero_down_payment_leave_only_the_unit_price():
     schedule = amortize(
         Decimal("20.25"),
@@ -94,6 +136,18 @@ def test_zero_interest_and_zero_down_payment_leave_only_the_unit_price():
     assert schedule.total_payable == Decimal("20.25")
     assert schedule.effective_term_rate == Decimal("0.00")
     assert schedule.installments[-1].balance == Decimal("0.00")
+
+
+def test_reject_float_principal_before_calculating_interest():
+    with pytest.raises(TypeError, match="Decimal"):
+        amortize(
+            1000.0,  # Deliberately invalid input at the API boundary.
+            Decimal("0.03"),
+            3,
+            method="flat",
+            frequency="monthly",
+            start_date=date(2027, 1, 1),
+        )
 
 
 def test_reject_schedule_if_rounding_would_make_last_payment_negative():
